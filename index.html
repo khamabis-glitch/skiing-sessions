@@ -53,6 +53,14 @@ form textarea{resize:vertical;display:block}
 .err{color:#B3003F;font-weight:700;margin-top:12px}
 .row{display:grid;gap:14px;margin-top:20px}
 
+/* trip countdown */
+.trip{background:var(--pink);text-align:center;margin-top:22px;padding:14px 12px 16px}
+.trip h2{font-size:28px;margin-bottom:2px}
+.trip p{font-weight:700}
+.clock{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.clock div{background:var(--snow);border:3px solid var(--ink);border-radius:6px;padding:8px 2px 6px;font-weight:700;line-height:1.2}
+.clock b{display:block;font:700 38px/1 Barlow,"Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+
 /* weather */
 .wx{background:var(--violet);color:var(--snow)}
 .wxnow{display:flex;align-items:center;gap:14px}
@@ -114,6 +122,16 @@ dialog h2{font:400 32px/1.1 Knewave,cursive}
 <div class="check"></div>
 
 <main class="wrap">
+  <section class="panel trip" id="trip" aria-label="Ski trip countdown" hidden>
+    <h2 id="tripHead">Ski trip countdown</h2>
+    <p id="tripDay"></p>
+    <div class="clock" id="clock" role="timer">
+      <div><b id="cd"></b><span id="cdl">days</span></div>
+      <div><b id="ch"></b><span id="chl">hours</span></div>
+      <div><b id="cm"></b><span id="cml">mins</span></div>
+      <div><b id="cs"></b><span id="csl">secs</span></div>
+    </div>
+  </section>
   <div class="top">
     <button class="btn" id="openForm" aria-expanded="false" aria-controls="form">Post a session</button>
     <p class="who"><span id="whoText"></span><button class="link" id="changeName">Add your name</button></p>
@@ -175,6 +193,7 @@ const PLACES = [ // the first one is the default
   "SnowDome, Tamworth",
   "Alpe d'Huez, France"
 ];
+const TRIP = "2027-01-17"; // countdown date: year-month-day
 const HOURS = [10,11,12,13,14,15,16,17,18,19];
 const QUOTES = ["I'm in!","Send it!","Count me in!","Let's shred!","Born ready!","See you there!","Snow way I'm missing it!","Get in!","Pow time!","Wax my skis!"];
 const MAYBE = "Thinking about it", BUSY = "Unavailable";
@@ -430,7 +449,20 @@ async function weather() {
   } catch (e) { console.error(e); $("wx").replaceChildren(el("p", "", "Can't get the forecast right now. Refresh to try again.")); }
 }
 
+// ---------- Trip countdown: runs to the start of the day, cheers on the day, then hides ----------
+function countdown() {
+  const [y, m, d] = TRIP.split("-").map(Number), now = new Date(), left = Math.ceil((new Date(y, m - 1, d) - now) / 1000);
+  $("trip").hidden = today() > TRIP;
+  $("clock").hidden = left <= 0;
+  $("tripHead").textContent = left > 0 ? "Ski trip countdown" : "It's ski trip day!";
+  $("tripDay").textContent = dayText(TRIP);
+  if (left <= 0) return;
+  [["cd", Math.floor(left / 86400), "day"], ["ch", Math.floor(left / 3600) % 24, "hour"], ["cm", Math.floor(left / 60) % 60, "min"], ["cs", left % 60, "sec"]]
+    .forEach(([id, n, word]) => { $(id).textContent = n; $(id + "l").textContent = word + (n === 1 ? "" : "s"); });
+}
+
 // ---------- Go ----------
+countdown(); setInterval(countdown, 1000);
 showMe();
 weather(); setInterval(() => { weather(); render(); if (store) clearExpired(); }, 30 * 60 * 1000);
 try { store = DEMO ? demoStore(onData) : await firebaseStore(onData, failed); clearExpired(); } catch (e) { failed(e); }
