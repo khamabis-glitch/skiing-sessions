@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Christmas gift list
+    match /gifts/{id} { allow read, write: if true; }
+    // Skiing sessions
+    match /skiSessions/{id} { allow read, write: if true; }
+  }
+}

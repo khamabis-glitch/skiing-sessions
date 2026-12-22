@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Skiing sessions</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Who's down for skiing? Tick a time.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FF4D8D">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Skiing sessions">
+<meta property="og:title" content="Skiing sessions">
+<meta property="og:description" content="Who's down for skiing? Tick a time.">
+<meta property="og:image" content="https://khamabis-glitch.github.io/skiing-sessions/images/share-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:Knewave;src:url(fonts/knewave.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:500;src:url(fonts/barlow-500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:700;src:url(fonts/barlow-700.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--ink:#1B0F3B;--pink:#FF4D8D;--yellow:#FFD21F;--teal:#1CC8C0;--violet:#5B2BD9;--snow:#fff;--soft:#5A5073}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--teal) url(images/background.svg) 0 0/400px;color:var(--ink);font:500 17px/1.4 Barlow,"Arial Narrow",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid var(--violet);outline-offset:3px}
+.wrap{width:min(100% - 28px,640px);margin-inline:auto}
+
+.hero{position:relative;height:min(66vh,470px);min-height:380px;background:var(--pink) url(images/hero.svg) 50% 100%/cover;overflow:hidden}
+.hero h1{position:absolute;left:50%;top:18px;width:max-content;transform:translateX(-50%) rotate(-4deg);font:400 clamp(43px,12.6vw,76px)/1 Knewave,cursive;color:var(--snow);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill}
+@media(min-width:1000px){.hero h1{left:4vw;top:34px;width:min-content;transform:rotate(-4deg);transform-origin:0 100%;font-size:92px;line-height:.95}}
+.check{height:36px;background:conic-gradient(var(--ink) 25%,var(--snow) 0 50%,var(--ink) 0 75%,var(--snow) 0) 0 0/28px 28px;border-block:4px solid var(--ink)}
+
+.btn{display:block;width:100%;min-height:54px;padding:10px 18px;border:3px solid var(--ink);border-radius:8px;background:var(--yellow);font-weight:700;font-size:20px;box-shadow:0 5px 0 var(--ink)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.plain{background:var(--snow)}
+.top{display:grid;gap:10px;padding:22px 0 6px}
+.who{text-align:center;font-weight:700}
+.link{background:none;border:0;padding:10px 6px;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+
+.panel{background:var(--snow);border:3px solid var(--ink);border-radius:10px;padding:18px 16px;margin-top:16px}
+.panel h2{font:400 30px/1.1 Knewave,cursive;margin-bottom:12px}
+form label,.lab{display:block;font-weight:700;margin:16px 0 6px}
+form input,form textarea,form select{width:100%;min-height:50px;padding:10px 12px;border:3px solid var(--ink);border-radius:6px;background:var(--snow);-webkit-appearance:none;appearance:none}
+form select{padding-right:42px;background:var(--snow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='12'%3E%3Cpath d='M2 2l7 7 7-7' fill='none' stroke='%231B0F3B' stroke-width='3'/%3E%3C/svg%3E") no-repeat right 14px center}
+form textarea{resize:vertical;display:block}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.chips button{min-height:46px;padding:0;border:3px solid var(--ink);border-radius:6px;background:var(--snow);font-weight:700}
+.chips [aria-pressed=true]{background:var(--pink)}
+.err{color:#B3003F;font-weight:700;margin-top:12px}
+.row{display:grid;gap:14px;margin-top:20px}
+
+/* weather */
+.wx{background:var(--violet);color:var(--snow)}
+.wxnow{display:flex;align-items:center;gap:14px}
+.wxnow svg{width:76px;flex:none}
+.wxnow b{font:400 52px/1 Knewave,cursive}
+.wxnow p{font-size:17px}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:16px;text-align:center}
+.days div{background:var(--snow);color:var(--ink);border-radius:6px;padding:8px 2px;line-height:1.25}
+.days svg{width:38px;display:block;margin:2px auto}
+.days strong{display:block}
+.days small{font-size:14px;display:block}
+.wx footer{font-size:14px;margin-top:12px}
+.wx a{color:inherit}
+
+/* one session = one lift pass */
+.pass{background:var(--snow);border:3px solid var(--ink);border-radius:18px;margin-top:22px;overflow:hidden}
+.pass header{background:var(--yellow);border-bottom:3px solid var(--ink);padding:14px 16px 16px;position:relative}
+.pass header::before{content:"";display:block;width:62px;height:14px;margin:0 auto 10px;border:3px solid var(--ink);border-radius:9px;background:var(--teal)}
+.pass h2{font:400 34px/1.05 Knewave,cursive;overflow-wrap:anywhere}
+.pass header p{font-size:19px;margin-top:4px;overflow-wrap:anywhere;white-space:pre-line}
+.where{padding:14px 16px;font-size:21px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.where span{display:block;color:var(--violet)}
+.best{padding:0 16px 12px;font-weight:700}
+.slot{display:grid;grid-template-columns:32px 54px 1fr;gap:10px;align-items:center;width:100%;min-height:52px;padding:7px 16px;border:0;border-top:2px solid #E4DFF0;background:none;text-align:left}
+.slot:focus-visible{outline-offset:-4px}
+.box{width:32px;height:32px;border:3px solid var(--ink);border-radius:6px;background:var(--snow);display:grid;place-items:center}
+[aria-pressed=true] .box{background:var(--pink)}
+.box svg{width:20px;opacity:0}
+[aria-pressed=true] .box svg{opacity:1}
+.time{font-weight:700;font-size:19px}
+.names{display:flex;flex-wrap:wrap;gap:6px}
+.tag{border:2px solid var(--ink);border-radius:5px;padding:2px 8px;background:var(--teal);font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.tag b{font-weight:700}
+.tag.me{background:var(--pink)}
+.pop{animation:slap .28s cubic-bezier(.2,1.6,.4,1)}
+@keyframes slap{from{transform:scale(1.7) rotate(-9deg);opacity:0}}
+.alt{display:grid;grid-template-columns:1fr 1fr;border-top:3px solid var(--ink)}
+.alt button{display:flex;flex-direction:column;gap:8px;align-items:flex-start;border:0;background:#F1EDFA;padding:14px 14px 16px;min-height:86px;text-align:left}
+.alt button:focus-visible{outline-offset:-4px}
+.alt button+button{border-left:3px solid var(--ink)}
+.alt .h{display:flex;align-items:center;gap:9px;font-weight:700;line-height:1.15}
+.alt .box{flex:none}
+.alt .tag{background:var(--snow)}
+.alt .tag.me{background:var(--pink)}
+.pass>.link{display:block;margin:0 auto;font-size:16px}
+details{margin-top:26px}
+summary{font-weight:700;cursor:pointer;padding:12px 0}
+.empty{text-align:center;font-size:20px}
+.foot{text-align:center;font-weight:700;padding:34px 0 110px}
+
+dialog{border:4px solid var(--ink);border-radius:12px;width:min(100% - 32px,400px);padding:22px;color:var(--ink)}
+dialog::backdrop{background:rgba(27,15,59,.7)}
+dialog h2{font:400 32px/1.1 Knewave,cursive}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--snow);padding:13px 20px;border-radius:8px;font-weight:700;text-align:center}
+#toast:empty{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero"><h1>Skiing sessions</h1></header>
+<div class="check"></div>
+
+<main class="wrap">
+  <div class="top">
+    <button class="btn" id="openForm" aria-expanded="false" aria-controls="form">Post a session</button>
+    <p class="who"><span id="whoText"></span><button class="link" id="changeName">Add your name</button></p>
+    <p class="who"><a class="link" id="wxLink" href="#weather">Alpe d'Huez weather</a></p>
+  </div>
+
+  <form class="panel" id="form" hidden novalidate>
+    <h2 id="formHead">New session</h2>
+    <label for="message">Your message</label>
+    <textarea id="message" rows="2" maxlength="280">Anyone down for skiing on the following..</textarea>
+    <label for="place">Where</label>
+    <select id="place"></select>
+    <div id="otherBox" hidden>
+      <label for="other">Name of the place</label>
+      <input id="other" maxlength="60" autocomplete="off">
+    </div>
+    <label for="date">Which day</label>
+    <input id="date" type="date">
+    <p class="lab">Times you can do (tick any)</p>
+    <div class="chips" id="chips"></div>
+    <p class="err" id="formErr" role="alert" hidden></p>
+    <div class="row">
+      <button class="btn" id="post">Post session</button>
+      <button class="btn plain" type="button" id="cancel">Cancel</button>
+    </div>
+  </form>
+
+  <section id="feed" aria-label="Sessions"><p class="panel empty">Loading sessions…</p></section>
+
+  <section class="panel wx" id="weather" aria-label="Alpe d'Huez weather">
+    <h2>Alpe d'Huez weather</h2>
+    <div id="wx"><p>Checking the mountain…</p></div>
+  </section>
+
+  <details id="oldBox" hidden><summary>Past sessions</summary><div id="old"></div></details>
+  <div class="row"><button class="btn plain" id="share">Share with the family</button></div>
+  <p class="foot">Designed by James Faulkner</p>
+</main>
+
+<dialog id="nameBox" aria-labelledby="nameHead">
+  <form id="nameForm" novalidate>
+    <h2 id="nameHead">Who's this?</h2>
+    <label for="name">Your name</label>
+    <input id="name" maxlength="24" autocomplete="given-name">
+    <div class="row">
+      <button class="btn">Save name</button>
+      <button class="btn plain" type="button" id="nameCancel">Cancel</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script type="module">
+// ---------- Things you might want to change ----------
+const PLACES = [
+  "The Snow Centre, Hemel Hempstead",
+  "The Snow Centre, Manchester",
+  "Snozone, Milton Keynes",
+  "Snozone Yorkshire, Castleford",
+  "SnowDome, Tamworth",
+  "Alpe d'Huez, France"
+];
+const HOURS = [10,11,12,13,14,15,16,17,18,19];
+const QUOTES = ["I'm in!","Send it!","Count me in!","Let's shred!","Born ready!","See you there!","Snow way I'm missing it!","Get in!","Pow time!","Wax my skis!"];
+const MAYBE = "Thinking about it", BUSY = "Unavailable";
+const DEMO = false; // true = made-up data, nothing saved
+
+const firebaseConfig = {
+  apiKey: "AIzaSyALZe5uT575rV3vXg64JNGZBUuDoytBlOo",
+  authDomain: "christmas-lists-d01f4.firebaseapp.com",
+  projectId: "christmas-lists-d01f4",
+  storageBucket: "christmas-lists-d01f4.firebasestorage.app",
+  messagingSenderId: "720219121049",
+  appId: "1:720219121049:web:cbca2184de423ae2949f08"
+};
+
+// ---------- Helpers ----------
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const load = k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
+const hourText = h => h === 12 ? "12pm" : h < 12 ? h + "am" : (h - 12) + "pm";
+const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const today = () => iso(new Date());
+const dayText = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }); };
+const quote = () => QUOTES[Math.floor(Math.random() * QUOTES.length)];
+const keyOf = name => name.trim().toLowerCase().replace(/\s+/g, " ");
+const TICK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 11l5 5L17 4" fill="none" stroke="#1B0F3B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let toastTimer;
+function toast(t) { $("toast").textContent = t; clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").textContent = "", 3500); }
+
+let device = load("skiDevice");
+if (!device) { device = Math.random().toString(36).slice(2) + Date.now().toString(36); save("skiDevice", device); }
+let me = load("skiName"), sessions = [], justTapped = "", removing = "";
+
+// ---------- Storage: Firebase for real, memory for the preview ----------
+async function firebaseStore(onData, onFail) {
+  const V = "https://www.gstatic.com/firebasejs/10.14.1/";
+  const [{ initializeApp }, f] = await Promise.all([import(V + "firebase-app.js"), import(V + "firebase-firestore.js")]);
+  const db = f.initializeFirestore(initializeApp(firebaseConfig), { experimentalAutoDetectLongPolling: true });
+  const col = f.collection(db, "skiSessions");
+  f.onSnapshot(col, s => onData(s.docs.map(d => ({ id: d.id, ...d.data() }))), onFail);
+  return {
+    add: s => f.addDoc(col, s),
+    // Only this person's answer is written, so two people tapping at once can't wipe each other out
+    reply: (id, key, r) => f.updateDoc(f.doc(col, id), new f.FieldPath("replies", key), r || f.deleteField()),
+    remove: id => f.deleteDoc(f.doc(col, id))
+  };
+}
+function demoStore(onData) {
+  const sat = new Date(); sat.setDate(sat.getDate() + ((6 - sat.getDay() + 7) % 7 || 7));
+  const sun = new Date(sat); sun.setDate(sun.getDate() + 8);
+  const inn = (name, slots) => ({ name, status: "in", slots });
+  let data = [
+    { id: "a", host: "Mia", hostId: "x", message: "Anyone down for skiing on the following..", place: PLACES[0], date: iso(sat), created: 1,
+      replies: { mia: inn("Mia", { 13: "Send it!", 14: "Send it!" }), tom: inn("Tom", { 14: "I'm in!", 15: "Let's shred!" }), ella: inn("Ella", { 14: "Wax my skis!" }),
+        dad: { name: "Dad", status: "maybe", slots: {} }, nan: { name: "Nan", status: "busy", slots: {} } } },
+    { id: "b", host: "Tom", hostId: "x", message: "New skis need christening. Who's coming?", place: PLACES[2], date: iso(sun), created: 2,
+      replies: { tom: inn("Tom", { 11: "Born ready!" }) } }
+  ];
+  const push = () => onData(structuredClone(data));
+  push();
+  return {
+    add: async s => { data.push({ ...s, id: "d" + Date.now() }); push(); },
+    reply: async (id, key, r) => { const s = data.find(x => x.id === id); if (r) s.replies[key] = r; else delete s.replies[key]; push(); },
+    remove: async id => { data = data.filter(x => x.id !== id); push(); }
+  };
+}
+let store = null;
+function failed(e) {
+  console.error(e);
+  $("feed").replaceChildren(el("p", "panel empty", e?.code === "permission-denied"
+    ? "The database is locked. Update the Firebase rules, then refresh."
+    : "Can't reach the sessions. Check your connection, then refresh."));
+}
+async function safely(job) {
+  if (!store) { toast("Still loading. Try again in a second."); return false; }
+  try { await job(); return true; } catch (e) { console.error(e); toast("That didn't save. Check your connection and try again."); return false; }
+}
+
+// ---------- Your name ----------
+let afterName = null;
+function showMe() {
+  $("whoText").textContent = me ? "You're " + me + "." : "";
+  $("changeName").textContent = me ? "Change name" : "Add your name";
+  $("formHead").textContent = me || "New session";
+}
+function askName(then) { afterName = then || null; $("name").value = me; $("nameBox").showModal(); }
+const withName = then => me ? then() : askName(then);
+$("changeName").onclick = () => askName();
+$("nameCancel").onclick = () => $("nameBox").close();
+$("nameForm").onsubmit = e => {
+  e.preventDefault();
+  const v = $("name").value.trim().replace(/\s+/g, " ");
+  if (!v) { $("name").focus(); return; }
+  me = v; save("skiName", me); $("nameBox").close(); showMe(); render();
+  const go = afterName; afterName = null; if (go) go();
+};
+
+// ---------- Posting ----------
+PLACES.concat("Somewhere else").forEach(p => $("place").append(new Option(p, p)));
+$("place").onchange = () => { $("otherBox").hidden = $("place").value !== "Somewhere else"; };
+HOURS.forEach(h => {
+  const b = el("button", "", hourText(h)); b.type = "button"; b.dataset.h = h; b.setAttribute("aria-pressed", "false");
+  b.onclick = () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
+  $("chips").append(b);
+});
+function toggleForm(open) {
+  $("form").hidden = !open; $("openForm").hidden = open; $("openForm").setAttribute("aria-expanded", open);
+  if (open) { $("date").min = today(); $("formErr").hidden = true; $("form").scrollIntoView({ block: "start" }); }
+}
+$("openForm").onclick = () => withName(() => toggleForm(true));
+$("cancel").onclick = () => toggleForm(false);
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const place = $("place").value === "Somewhere else" ? $("other").value.trim() : $("place").value, date = $("date").value;
+  const err = !place ? "Type the name of the place." : !date ? "Pick a day." : date < today() ? "That day has already gone. Pick a later one." : "";
+  $("formErr").textContent = err; $("formErr").hidden = !err;
+  if (err) return;
+  const slots = {};
+  $("chips").querySelectorAll("[aria-pressed=true]").forEach(b => slots[b.dataset.h] = quote());
+  const replies = Object.keys(slots).length ? { [keyOf(me)]: { name: me, status: "in", slots } } : {};
+  const message = $("message").value.trim() || $("message").defaultValue;
+  $("post").disabled = true;
+  const ok = await safely(() => store.add({ host: me, hostId: device, message, place, date, created: Date.now(), replies }));
+  $("post").disabled = false;
+  if (!ok) return;
+  $("form").reset(); $("otherBox").hidden = true;
+  $("chips").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", "false"));
+  toggleForm(false); toast("Session posted");
+};
+
+// ---------- Voting ----------
+function vote(s, what) {
+  withName(() => {
+    const key = keyOf(me), mine = s.replies?.[key]; let next;
+    if (typeof what === "number") {
+      const slots = { ...(mine?.status === "in" ? mine.slots : {}) };
+      if (slots[what]) delete slots[what]; else slots[what] = quote();
+      next = Object.keys(slots).length ? { name: me, status: "in", slots } : null;
+    } else next = mine?.status === what ? null : { name: me, status: what, slots: {} };
+    justTapped = next ? s.id + what : "";
+    safely(() => store.reply(s.id, key, next));
+  });
+}
+
+// ---------- Drawing ----------
+function tag(r, q, pop) {
+  const t = el("span", "tag" + (keyOf(r.name) === keyOf(me) ? " me" : "")); t.append(el("b", "", r.name));
+  if (q) t.append(" " + q);
+  if (pop && t.classList.contains("me")) t.classList.add("pop");
+  return t;
+}
+function tickButton(cls, s, what, on) {
+  const b = el("button", cls); b.dataset.k = s.id + what; b.setAttribute("aria-pressed", !!on);
+  b.onclick = () => vote(s, what);
+  const box = el("span", "box"); box.innerHTML = TICK;
+  return [b, box];
+}
+function pass(s, past) {
+  const all = Object.values(s.replies || {}).sort((a, b) => a.name.localeCompare(b.name)), mine = s.replies?.[keyOf(me)];
+  const a = el("article", "pass"), h = el("header");
+  h.append(el("h2", "", s.host), el("p", "", s.message));
+  const w = el("p", "where", s.place); w.append(el("span", "", dayText(s.date)));
+  a.append(h, w);
+  const count = HOURS.map(t => all.filter(r => r.status === "in" && r.slots?.[t]).length), top = Math.max(...count);
+  if (top > 1) a.append(el("p", "best", "Most popular: " + HOURS.filter((t, i) => count[i] === top).map(hourText).join(", ") + " with " + top + " people"));
+  HOURS.forEach((t, i) => {
+    if (past && !count[i]) return;
+    const [b, box] = tickButton("slot", s, t, mine?.status === "in" && mine.slots?.[t]);
+    const n = el("span", "names");
+    all.forEach(r => { if (r.status === "in" && r.slots?.[t]) n.append(tag(r, r.slots[t], justTapped === s.id + t)); });
+    b.append(box, el("span", "time", hourText(t)), n); b.disabled = past; a.append(b);
+  });
+  const alt = el("div", "alt");
+  [["maybe", MAYBE], ["busy", BUSY]].forEach(([k, label]) => {
+    const [b, box] = tickButton("", s, k, mine?.status === k), hd = el("span", "h"), n = el("span", "names");
+    hd.append(box, el("span", "", label));
+    all.forEach(r => { if (r.status === k) n.append(tag(r, "", justTapped === s.id + k)); });
+    b.append(hd, n); b.disabled = past; alt.append(b);
+  });
+  a.append(alt);
+  if (s.hostId === device) {
+    const d = el("button", "link", removing === s.id ? "Tap again to remove for everyone" : "Remove session"); d.dataset.k = s.id + "del";
+    d.onclick = async () => {
+      if (removing !== s.id) { removing = s.id; render(); return; }
+      removing = ""; if (await safely(() => store.remove(s.id))) toast("Session removed");
+    };
+    a.append(d);
+  }
+  return a;
+}
+let ready = false;
+function render() {
+  if (!ready) return;
+  const k = document.activeElement?.dataset?.k, now = today();
+  const next = sessions.filter(s => s.date >= now).sort((a, b) => a.date.localeCompare(b.date) || a.created - b.created);
+  const old = sessions.filter(s => s.date < now).sort((a, b) => b.date.localeCompare(a.date));
+  $("feed").replaceChildren(...(next.length ? next.map(s => pass(s, false)) : [el("p", "panel empty", "No sessions yet. Post the first one and get everyone moving.")]));
+  $("old").replaceChildren(...old.map(s => pass(s, true))); $("oldBox").hidden = !old.length;
+  if (k) [...document.querySelectorAll("[data-k]")].find(b => b.dataset.k === k)?.focus({ preventScroll: true });
+  justTapped = "";
+}
+const onData = list => { sessions = list; ready = true; render(); };
+
+$("share").onclick = async () => {
+  const d = { title: "Skiing sessions", text: "Who's down for skiing? Tick a time:", url: location.href.split("#")[0] };
+  if (navigator.share && !DEMO) { try { await navigator.share(d); } catch {} return; }
+  try { await navigator.clipboard.writeText(d.url); toast("Link copied"); } catch { toast("Copy the link from the address bar"); }
+};
+
+// ---------- Alpe d'Huez weather (Open-Meteo, village height 1,860m) ----------
+const WX = c => c <= 1 ? ["Sunny", "sun"] : c === 2 ? ["Some cloud", "part"] : c === 3 ? ["Cloudy", "cloud"] : c <= 48 ? ["Foggy", "fog"]
+  : (c >= 71 && c <= 77) || c === 85 || c === 86 ? ["Snowing", "snow"] : c >= 95 ? ["Stormy", "storm"] : ["Rainy", "rain"];
+const I = 'stroke="#1B0F3B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const CLOUD = `<path d="M14 40a9 9 0 0 1 1-18 13 13 0 0 1 25-2 10 10 0 0 1 3 20Z" fill="#fff" ${I}/>`;
+const SUN = `<circle cx="28" cy="28" r="13" fill="#FFD21F" ${I}/>`;
+const drops = (c, w) => [18, 29, 40].map((x, i) => `<path d="M${x} ${46 + i % 2 * 3}v${w}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`).join("");
+const ART = { sun: SUN, cloud: CLOUD, part: `<circle cx="38" cy="17" r="11" fill="#FFD21F" ${I}/>` + CLOUD, snow: CLOUD + drops("#1CC8C0", .1), rain: CLOUD + drops("#1CC8C0", 6),
+  fog: CLOUD + `<path d="M12 48h32" stroke="#1CC8C0" stroke-width="5" stroke-linecap="round"/>`, storm: CLOUD + `<path d="M30 38l-7 10h8l-4 8" fill="none" stroke="#FFD21F" stroke-width="4"/>` };
+const wxIcon = k => { const s = el("span"); s.innerHTML = `<svg viewBox="0 0 57 57" aria-hidden="true">${ART[k]}</svg>`; return s.firstChild; };
+const deg = n => (Math.round(n) || 0) + "°";
+function drawWeather(d) {
+  const c = d.current, [label, k] = WX(c.weather_code), now = el("div", "wxnow"), t = el("div");
+  const snow = d.daily.snowfall_sum;
+  t.append(el("b", "", deg(c.temperature_2m) + "C"), el("p", "", label + (c.apparent_temperature == null ? "" : ". Feels like " + deg(c.apparent_temperature) + ", wind " + Math.round(c.wind_speed_10m) + "mph")));
+  now.append(wxIcon(k), t);
+  const days = el("div", "days");
+  d.daily.time.forEach((day, i) => {
+    const [l, ic] = WX(d.daily.weather_code[i]), x = el("div"), [y, m, dd] = day.split("-").map(Number);
+    const svg = wxIcon(ic); svg.removeAttribute("aria-hidden"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", l);
+    x.append(el("strong", "", i ? new Date(y, m - 1, dd).toLocaleDateString("en-GB", { weekday: "short" }) : "Today"), svg,
+      el("strong", "", deg(d.daily.temperature_2m_max[i])), el("small", "", "low " + deg(d.daily.temperature_2m_min[i])));
+    if (snow) x.append(el("small", "", snow[i] >= .1 ? (snow[i] < 1 ? "<1" : Math.round(snow[i])) + "cm snow" : "no snow"));
+    days.append(x);
+  });
+  const f = el("footer", "", "Village level, 1,860m. Usually colder up top. Weather by "), l = el("a", "", "Open-Meteo");
+  l.href = "https://open-meteo.com/"; f.append(l);
+  $("wx").replaceChildren(now, days, f);
+  $("wxLink").textContent = "Alpe d'Huez: " + deg(c.temperature_2m) + "C, " + label.toLowerCase();
+}
+async function weather() {
+  try {
+    const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=45.0922&longitude=6.0686&elevation=1860&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum&wind_speed_unit=mph&timezone=Europe%2FParis&forecast_days=5");
+    if (!r.ok) throw new Error(r.status);
+    drawWeather(await r.json());
+  } catch (e) { console.error(e); $("wx").replaceChildren(el("p", "", "Can't get the forecast right now. Refresh to try again.")); }
+}
+
+// ---------- Go ----------
+showMe();
+weather(); setInterval(weather, 30 * 60 * 1000);
+try { store = DEMO ? demoStore(onData) : await firebaseStore(onData, failed); } catch (e) { failed(e); }
+</script>
+</body>
+</html>
