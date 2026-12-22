@@ -75,6 +75,14 @@ form textarea{resize:vertical;display:block}
 .wx footer{font-size:14px;margin-top:12px}
 .wx a{color:inherit}
 
+/* webcams */
+.cam{background:var(--yellow)}
+.cam .chips{grid-template-columns:1fr 1fr;margin-bottom:12px}
+.view{height:340px;border:3px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--ink)}
+.view iframe{display:block;width:100%;height:100%;border:0}
+.cam footer{font-size:15px;margin-top:10px}
+.cam a{color:inherit;font-weight:700}
+
 /* one session = one lift pass */
 .pass{background:var(--snow);border:3px solid var(--ink);border-radius:18px;margin-top:22px;overflow:hidden}
 .pass header{background:var(--yellow);border-bottom:3px solid var(--ink);padding:14px 16px 16px;position:relative}
@@ -135,7 +143,7 @@ dialog h2{font:400 32px/1.1 Knewave,cursive}
   <div class="top">
     <button class="btn" id="openForm" aria-expanded="false" aria-controls="form">Post a session</button>
     <p class="who"><span id="whoText"></span><button class="link" id="changeName">Add your name</button></p>
-    <p class="who"><a class="link" id="wxLink" href="#weather">Alpe d'Huez weather</a></p>
+    <p class="who"><a class="link" id="wxLink" href="#weather">Alpe d'Huez weather</a> <a class="link" href="#webcams">Webcams</a></p>
   </div>
 
   <form class="panel" id="form" hidden novalidate>
@@ -166,6 +174,13 @@ dialog h2{font:400 32px/1.1 Knewave,cursive}
     <div id="wx"><p>Checking the mountain…</p></div>
   </section>
 
+  <section class="panel cam" id="webcams" aria-label="Alpe d'Huez webcams">
+    <h2>On the mountain now</h2>
+    <div class="chips" id="camPick"></div>
+    <div class="view"><iframe id="cam" title="Alpe d'Huez webcam" loading="lazy" allowfullscreen></iframe></div>
+    <footer>New picture roughly every 10 to 30 minutes. Drag to look around. <a id="camLink" target="_blank" rel="noopener">Open full screen</a></footer>
+  </section>
+
   <div class="row"><button class="btn plain" id="share">Share with the family</button></div>
   <p class="foot">Designed by James Faulkner</p>
 </main>
@@ -194,6 +209,12 @@ const PLACES = [ // the first one is the default
   "Alpe d'Huez, France"
 ];
 const TRIP = "2027-01-17"; // countdown date: year-month-day
+const CAMS = [ // name, then the camera's page on skaping.com. The first one shows by default
+  ["Pic Blanc, 3,330m", "pic-blanc"],
+  ["Marmottes, 3,060m", "3060m"],
+  ["Mid-station, 2,700m", "2700m"],
+  ["Le Signal, 2,114m", "lesignal"]
+];
 const HOURS = [10,11,12,13,14,15,16,17,18,19];
 const QUOTES = ["I'm in!","Send it!","Count me in!","Let's shred!","Born ready!","See you there!","Snow way I'm missing it!","Get in!","Pow time!","Wax my skis!"];
 const MAYBE = "Thinking about it", BUSY = "Unavailable";
@@ -443,11 +464,21 @@ function drawWeather(d) {
 }
 async function weather() {
   try {
-    const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=45.0922&longitude=6.0686&elevation=1860&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum&wind_speed_unit=mph&timezone=Europe%2FParis&forecast_days=5");
+    const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=45.0922&longitude=6.0686&elevation=1860&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum&wind_speed_unit=mph&timezone=Europe%2FParis&forecast_days=5", { signal: AbortSignal.timeout(20000) });
     if (!r.ok) throw new Error(r.status);
     drawWeather(await r.json());
   } catch (e) { console.error(e); $("wx").replaceChildren(el("p", "", "Can't get the forecast right now. Refresh to try again.")); }
 }
+
+// ---------- Webcams: the resort's own cameras, run by Skaping ----------
+function showCam(slug) {
+  const url = "https://www.skaping.com/alpedhuez/" + slug;
+  $("cam").src = url; $("camLink").href = url;
+  $("camPick").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.cam === slug));
+}
+CAMS.forEach(([name, slug]) => {
+  const b = el("button", "", name); b.type = "button"; b.dataset.cam = slug; b.onclick = () => showCam(slug); $("camPick").append(b);
+});
 
 // ---------- Trip countdown: runs to the start of the day, cheers on the day, then hides ----------
 function countdown() {
@@ -463,6 +494,7 @@ function countdown() {
 
 // ---------- Go ----------
 countdown(); setInterval(countdown, 1000);
+showCam(CAMS[0][1]);
 showMe();
 weather(); setInterval(() => { weather(); render(); if (store) clearExpired(); }, 30 * 60 * 1000);
 try { store = DEMO ? demoStore(onData) : await firebaseStore(onData, failed); clearExpired(); } catch (e) { failed(e); }
