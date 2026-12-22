@@ -30,8 +30,8 @@ button{cursor:pointer;touch-action:manipulation}
 .wrap{width:min(100% - 28px,640px);margin-inline:auto}
 
 .hero{position:relative;height:min(66vh,470px);min-height:380px;background:var(--pink) url(images/hero.svg) 50% 100%/cover;overflow:hidden}
-.hero h1{position:absolute;left:50%;top:18px;width:max-content;transform:translateX(-50%) rotate(-4deg);font:400 clamp(43px,12.6vw,76px)/1 Knewave,cursive;color:var(--snow);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill}
-@media(min-width:1000px){.hero h1{left:4vw;top:34px;width:min-content;transform:rotate(-4deg);transform-origin:0 100%;font-size:92px;line-height:.95}}
+.hero h1{position:absolute;left:50%;top:26px;width:max-content;transform:translateX(-50%) rotate(-4deg);font:400 clamp(32px,10.4vw,68px)/1 Knewave,cursive;color:var(--snow);-webkit-text-stroke:.22em var(--ink);paint-order:stroke fill}
+@media(min-width:1000px){.hero h1{left:4vw;top:34px;width:min-content;transform:rotate(-4deg);transform-origin:0 100%;font-size:80px;line-height:1}}
 .check{height:36px;background:conic-gradient(var(--ink) 25%,var(--snow) 0 50%,var(--ink) 0 75%,var(--snow) 0) 0 0/28px 28px;border-block:4px solid var(--ink)}
 
 .btn{display:block;width:100%;min-height:54px;padding:10px 18px;border:3px solid var(--ink);border-radius:8px;background:var(--yellow);font-weight:700;font-size:20px;box-shadow:0 5px 0 var(--ink)}
@@ -98,8 +98,6 @@ form textarea{resize:vertical;display:block}
 .alt .tag{background:var(--snow)}
 .alt .tag.me{background:var(--pink)}
 .pass>.link{display:block;margin:0 auto;font-size:16px}
-details{margin-top:26px}
-summary{font-weight:700;cursor:pointer;padding:12px 0}
 .empty{text-align:center;font-size:20px}
 .foot{text-align:center;font-weight:700;padding:34px 0 110px}
 
@@ -150,7 +148,6 @@ dialog h2{font:400 32px/1.1 Knewave,cursive}
     <div id="wx"><p>Checking the mountain…</p></div>
   </section>
 
-  <details id="oldBox" hidden><summary>Past sessions</summary><div id="old"></div></details>
   <div class="row"><button class="btn plain" id="share">Share with the family</button></div>
   <p class="foot">Designed by James Faulkner</p>
 </main>
@@ -170,11 +167,11 @@ dialog h2{font:400 32px/1.1 Knewave,cursive}
 
 <script type="module">
 // ---------- Things you might want to change ----------
-const PLACES = [
+const PLACES = [ // the first one is the default
+  "Snozone Yorkshire, Castleford",
   "The Snow Centre, Hemel Hempstead",
   "The Snow Centre, Manchester",
   "Snozone, Milton Keynes",
-  "Snozone Yorkshire, Castleford",
   "SnowDome, Tamworth",
   "Alpe d'Huez, France"
 ];
@@ -335,7 +332,7 @@ function tickButton(cls, s, what, on) {
   const box = el("span", "box"); box.innerHTML = TICK;
   return [b, box];
 }
-function pass(s, past) {
+function pass(s) {
   const all = Object.values(s.replies || {}).sort((a, b) => a.name.localeCompare(b.name)), mine = s.replies?.[keyOf(me)];
   const a = el("article", "pass"), h = el("header");
   h.append(el("h2", "", s.host), el("p", "", s.message));
@@ -344,18 +341,17 @@ function pass(s, past) {
   const count = HOURS.map(t => all.filter(r => r.status === "in" && r.slots?.[t]).length), top = Math.max(...count);
   if (top > 1) a.append(el("p", "best", "Most popular: " + HOURS.filter((t, i) => count[i] === top).map(hourText).join(", ") + " with " + top + " people"));
   HOURS.forEach((t, i) => {
-    if (past && !count[i]) return;
     const [b, box] = tickButton("slot", s, t, mine?.status === "in" && mine.slots?.[t]);
     const n = el("span", "names");
     all.forEach(r => { if (r.status === "in" && r.slots?.[t]) n.append(tag(r, r.slots[t], justTapped === s.id + t)); });
-    b.append(box, el("span", "time", hourText(t)), n); b.disabled = past; a.append(b);
+    b.append(box, el("span", "time", hourText(t)), n); a.append(b);
   });
   const alt = el("div", "alt");
   [["maybe", MAYBE], ["busy", BUSY]].forEach(([k, label]) => {
     const [b, box] = tickButton("", s, k, mine?.status === k), hd = el("span", "h"), n = el("span", "names");
     hd.append(box, el("span", "", label));
     all.forEach(r => { if (r.status === k) n.append(tag(r, "", justTapped === s.id + k)); });
-    b.append(hd, n); b.disabled = past; alt.append(b);
+    b.append(hd, n); alt.append(b);
   });
   a.append(alt);
   if (s.hostId === device) {
@@ -373,13 +369,22 @@ function render() {
   if (!ready) return;
   const k = document.activeElement?.dataset?.k, now = today();
   const next = sessions.filter(s => s.date >= now).sort((a, b) => a.date.localeCompare(b.date) || a.created - b.created);
-  const old = sessions.filter(s => s.date < now).sort((a, b) => b.date.localeCompare(a.date));
-  $("feed").replaceChildren(...(next.length ? next.map(s => pass(s, false)) : [el("p", "panel empty", "No sessions yet. Post the first one and get everyone moving.")]));
-  $("old").replaceChildren(...old.map(s => pass(s, true))); $("oldBox").hidden = !old.length;
+  $("feed").replaceChildren(...(next.length ? next.map(pass) : [el("p", "panel empty", "No sessions yet. Post the first one and get everyone moving.")]));
   if (k) [...document.querySelectorAll("[data-k]")].find(b => b.dataset.k === k)?.focus({ preventScroll: true });
   justTapped = "";
 }
-const onData = list => { sessions = list; ready = true; render(); };
+// Sessions vanish from the page once their day is over. They're deleted from the database
+// a day later, so a phone with a slightly wrong clock can't wipe one that's still on.
+const binned = new Set();
+function clearExpired() {
+  const d = new Date(); d.setDate(d.getDate() - 1);
+  const cutoff = iso(d);
+  sessions.filter(s => s.date < cutoff && !binned.has(s.id)).forEach(s => {
+    binned.add(s.id);
+    store.remove(s.id).catch(e => { binned.delete(s.id); console.error(e); });
+  });
+}
+const onData = list => { sessions = list; ready = true; render(); if (store) clearExpired(); };
 
 $("share").onclick = async () => {
   const d = { title: "Skiing sessions", text: "Who's down for skiing? Tick a time:", url: location.href.split("#")[0] };
@@ -427,8 +432,8 @@ async function weather() {
 
 // ---------- Go ----------
 showMe();
-weather(); setInterval(weather, 30 * 60 * 1000);
-try { store = DEMO ? demoStore(onData) : await firebaseStore(onData, failed); } catch (e) { failed(e); }
+weather(); setInterval(() => { weather(); render(); if (store) clearExpired(); }, 30 * 60 * 1000);
+try { store = DEMO ? demoStore(onData) : await firebaseStore(onData, failed); clearExpired(); } catch (e) { failed(e); }
 </script>
 </body>
 </html>
